@@ -10,6 +10,9 @@ import { Conductor } from "../entity/Conductor";
 import { Pasajero } from "../entity/Pasajero";
 import { Corrida } from "../entity/Corrida";
 import { Boleto } from "../entity/Boleto";
+import { Equipaje } from "../entity/Equipaje";
+import { HistorialEquipaje } from "../entity/HistorialEquipaje";
+
 
 export const AppDataSource = new DataSource({
     type: "postgres",
@@ -30,6 +33,9 @@ export const AppDataSource = new DataSource({
         Pasajero,
         Corrida,
         Boleto,
+        Equipaje,
+        HistorialEquipaje,
+        
     ],
     subscribers: [],
     migrations: [],
