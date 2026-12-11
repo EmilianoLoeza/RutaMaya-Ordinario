@@ -1,5 +1,8 @@
 import { Request, Response } from "express";
-import { actualizarEstadoEquipajePorId } from "../repository/equipaje.repository";
+import {
+  actualizarEstadoEquipajePorId,
+  obtenerHistorialEquipajePorId,
+} from "../repository/equipaje.repository";
 
 export const actualizarEstadoEquipaje = async (req: Request<{ id: string }>, res: Response) => {
   const id_equipaje = Number(req.params.id);
@@ -23,4 +26,20 @@ export const actualizarEstadoEquipaje = async (req: Request<{ id: string }>, res
   }
 
   res.json(equipaje);
+};
+
+export const obtenerHistorialEquipaje = async (req: Request<{ id: string }>, res: Response) => {
+  const id_equipaje = Number(req.params.id);
+  if (Number.isNaN(id_equipaje)) {
+    res.status(400).json({ error: "ID de equipaje inválido" });
+    return;
+  }
+
+  const resultado = await obtenerHistorialEquipajePorId(id_equipaje);
+  if (!resultado) {
+    res.status(404).json({ error: "Equipaje no encontrado" });
+    return;
+  }
+
+  res.json(resultado);
 };

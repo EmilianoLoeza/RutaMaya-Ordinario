@@ -1,6 +1,7 @@
 import { AppDataSource } from "../config/data-source";
 import { Boleto } from "../entity/Boleto";
 import { Equipaje } from "../entity/Equipaje";
+import { HistorialEquipaje } from "../entity/HistorialEquipaje";
 import { EstatusEquipaje } from "../entity/enums";
 
 export interface DocumentarEquipajeInput {
@@ -55,4 +56,18 @@ export const actualizarEstadoEquipajePorId = async (
   }
 
   return equipajeRepo.save(equipaje);
+};
+
+export const obtenerHistorialEquipajePorId = async (id_equipaje: number) => {
+  const equipajeRepo = AppDataSource.getRepository(Equipaje);
+  const equipaje = await equipajeRepo.findOneBy({ id_equipaje });
+  if (!equipaje) return null;
+
+  const historialRepo = AppDataSource.getRepository(HistorialEquipaje);
+  const historial = await historialRepo.find({
+    where: { id_equipaje },
+    order: { fecha_cambio: "DESC", id_historial_equipaje: "DESC" },
+  });
+
+  return { equipaje, historial };
 };

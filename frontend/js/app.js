@@ -1239,27 +1239,38 @@ function renderEquipaje() {
       </section>
 
       <section class="form-card">
-        <h3><span>02.</span> Registrar entrega</h3>
+        <h3><span>02.</span> Actualizar estado / entrega</h3>
         <p>Actualiza el estado de una pieza previamente documentada.</p>
 
         <form id="form-entrega">
           <div class="form-grid">
-            <div class="field full">
+            <div class="field">
               <label for="entrega-id">ID del equipaje</label>
               <input id="entrega-id" name="id_equipaje"
-                type="number" min="1" placeholder="Ej. 8" required>
+                type="number" min="1" placeholder="Ej. 1" required>
+            </div>
+
+            <div class="field">
+              <label for="entrega-estado">Nuevo estado</label>
+              <select id="entrega-estado" name="estado" required>
+                <option value="ENTREGADO">ENTREGADO</option>
+                <option value="EN_TRANSITO">EN_TRANSITO</option>
+                <option value="DESCARGADO">DESCARGADO</option>
+                <option value="DOCUMENTADO">DOCUMENTADO</option>
+                <option value="DEVOLUCION_PENDIENTE">DEVOLUCION_PENDIENTE</option>
+              </select>
             </div>
 
             <div class="field full">
-              <label for="entrega-talon">Código de talón</label>
+              <label for="entrega-talon">Código de talón / observación</label>
               <input id="entrega-talon" name="codigo_talon"
-                type="text" placeholder="Código que presenta el pasajero" required>
+                type="text" placeholder="Código de talón u observación" required>
             </div>
 
             <div class="field full">
-              <label for="entrega-fecha">Fecha y hora de entrega</label>
+              <label for="entrega-fecha">Fecha y hora de entrega (obligatoria si es ENTREGADO)</label>
               <input id="entrega-fecha" name="fecha_entrega"
-                type="datetime-local" required>
+                type="datetime-local">
             </div>
 
             <div class="field full">
@@ -1271,8 +1282,8 @@ function renderEquipaje() {
           </div>
 
           <div class="form-actions">
-            <button class="btn primary" type="submit">
-              Registrar entrega
+            <button class="btn primary" type="submit" data-label="Actualizar estado">
+              Actualizar estado
             </button>
           </div>
         </form>
@@ -1283,7 +1294,7 @@ function renderEquipaje() {
 
     <section class="panel luggage-status">
       <h3>Estados del equipaje</h3>
-      <p>Estados contemplados en la documentación del proyecto.</p>
+      <p>Estados contemplados en la base de datos y su auditoría automática.</p>
 
       <div class="luggage-status-grid">
         <div class="luggage-status-card documented">
@@ -1292,23 +1303,58 @@ function renderEquipaje() {
           <p>Estado inicial al registrar una pieza de equipaje.</p>
         </div>
 
+        <div class="luggage-status-card">
+          <div class="luggage-status-icon">🚌</div>
+          <strong>EN_TRANSITO</strong>
+          <p>Equipaje cargado en la unidad durante el recorrido.</p>
+        </div>
+
+        <div class="luggage-status-card">
+          <div class="luggage-status-icon">📦</div>
+          <strong>DESCARGADO</strong>
+          <p>Equipaje bajado en terminal para entrega.</p>
+        </div>
+
         <div class="luggage-status-card delivered">
           <div class="luggage-status-icon">✓</div>
           <strong>ENTREGADO</strong>
           <p>Requiere validar el talón y registrar fecha y hora.</p>
         </div>
+
+        <div class="luggage-status-card">
+          <div class="luggage-status-icon">↩</div>
+          <strong>DEVOLUCION_PENDIENTE</strong>
+          <p>Marcado automáticamente al cancelar una corrida.</p>
+        </div>
       </div>
 
-      <div class="notice info">
-        <strong>Auditoría automática</strong>
-        El backend debe registrar cada transición de estado en el historial
-        de equipaje. Esta interfaz todavía no consulta ese historial.
-      </div>
+      <div style="height:16px"></div>
+
+      <h3>Historial de cambios</h3>
+      <p>Consulta las transiciones registradas por el trigger en <code>historial_equipaje</code>.</p>
+
+      <form id="form-historial-equipaje">
+        <div class="form-grid">
+          <div class="field">
+            <label for="historial-equipaje-id">ID del equipaje</label>
+            <input id="historial-equipaje-id" name="id_equipaje"
+              type="number" min="1" placeholder="Ej. 1" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" type="submit" data-label="Consultar historial">
+            Consultar historial
+          </button>
+        </div>
+      </form>
+
+      <div id="equipaje-historial-result" class="result-slot"></div>
     </section>
   `;
 
   const formRegistro = document.getElementById("form-equipaje");
   const formEntrega = document.getElementById("form-entrega");
+  const formHistorial = document.getElementById("form-historial-equipaje");
 
   formRegistro.addEventListener("submit", async event => {
     event.preventDefault();
@@ -1353,25 +1399,26 @@ function renderEquipaje() {
     event.preventDefault();
 
     const values = getFormData(formEntrega);
+    const estado = values.estado;
     const validado = document.getElementById("entrega-validado").checked;
     const fecha = values.fecha_entrega;
 
-    if (!validado) {
-      toast("Primero debes confirmar la validación del talón.", "error");
+    if (estado === "ENTREGADO" && !validado) {
+      toast("Para marcar ENTREGADO debes confirmar la validación del talón.", "error");
       return;
     }
 
-    if (!fecha) {
-      toast("Debes registrar la fecha y hora de entrega.", "error");
+    if (estado === "ENTREGADO" && !fecha) {
+      toast("Para marcar ENTREGADO debes registrar la fecha y hora de entrega.", "error");
       return;
     }
 
     const idEquipaje = Number(values.id_equipaje);
     const payload = {
-      estado: "ENTREGADO",
-      validado_por_talon: true,
-      fecha_entrega: fecha,
-      observacion_estado: `Entregado con talón ${values.codigo_talon.trim()}`
+      estado,
+      validado_por_talon: validado,
+      fecha_entrega: fecha || null,
+      observacion_estado: values.codigo_talon.trim()
     };
 
     setBusy(formEntrega, true);
@@ -1381,12 +1428,12 @@ function renderEquipaje() {
 
       document.getElementById("equipaje-entrega-result").innerHTML = `
         <div class="notice success">
-          <strong>Entrega registrada correctamente</strong>
+          <strong>Estado actualizado correctamente</strong>
           <pre>${escapeHtml(JSON.stringify(result, null, 2))}</pre>
         </div>
       `;
 
-      toast("Entrega de equipaje registrada.");
+      toast("Estado de equipaje actualizado.");
       formEntrega.reset();
     } catch (error) {
       document.getElementById("equipaje-entrega-result").innerHTML = `
@@ -1399,6 +1446,52 @@ function renderEquipaje() {
       toast(error.message, "error");
     } finally {
       setBusy(formEntrega, false);
+    }
+  });
+
+  formHistorial.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const values = getFormData(formHistorial);
+    const idEquipaje = Number(values.id_equipaje);
+
+    setBusy(formHistorial, true);
+
+    try {
+      const result = await window.api.obtenerHistorialEquipaje(idEquipaje);
+      const filas = result.historial.length
+        ? result.historial.map(item => `
+            <div class="endpoint">
+              <div>
+                <strong>${escapeHtml(item.estado_anterior || "INICIO")} → ${escapeHtml(item.estado_nuevo)}</strong>
+                <div><small>${escapeHtml(item.observacion || "")}</small></div>
+              </div>
+              <span class="method">${escapeHtml(new Date(item.fecha_cambio).toLocaleString())}</span>
+            </div>
+          `).join("")
+        : `<p>No hay transiciones registradas en el historial para este equipaje.</p>`;
+
+      document.getElementById("equipaje-historial-result").innerHTML = `
+        <div class="notice success">
+          <strong>Equipaje #${escapeHtml(result.equipaje.id_equipaje)} · Talón ${escapeHtml(result.equipaje.codigo_talon)} (${escapeHtml(result.equipaje.estado)})</strong>
+          <div class="endpoint-list" style="margin-top:10px">
+            ${filas}
+          </div>
+        </div>
+      `;
+
+      toast("Historial consultado.");
+    } catch (error) {
+      document.getElementById("equipaje-historial-result").innerHTML = `
+        <div class="notice error">
+          <strong>No se pudo consultar el historial</strong>
+          ${escapeHtml(error.message)}
+        </div>
+      `;
+
+      toast(error.message, "error");
+    } finally {
+      setBusy(formHistorial, false);
     }
   });
 }

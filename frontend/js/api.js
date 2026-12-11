@@ -121,6 +121,10 @@
           body: JSON.stringify(datos)
         }
       );
+    },
+
+    obtenerHistorialEquipaje(idEquipaje) {
+      return apiRequest(`/equipaje/${encodeURIComponent(idEquipaje)}/historial`);
     }
   };
 
