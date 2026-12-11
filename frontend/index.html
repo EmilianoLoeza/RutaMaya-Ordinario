@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de gestión de terminales de autobuses RutaMaya">
+    <title>RutaMaya | Gestión de terminal</title>
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Ruta<span>Maya</span></h2>
+                <p>Gestión de terminal</p>
+            </div>
+
+            <nav class="navigation">
+                <p class="nav-title">MENÚ PRINCIPAL</p>
+
+                <a href="#" class="nav-link active" data-page="inicio">
+                    <span>▦</span> Panel principal
+                </a>
+
+                <a href="#" class="nav-link" data-page="corridas">
+                    <span>🚌</span> Corridas
+                </a>
+
+                <a href="#" class="nav-link" data-page="boletos">
+                    <span>▤</span> Boletos
+                </a>
+
+                <a href="#" class="nav-link" data-page="andenes">
+                    <span>▣</span> Andenes
+                </a>
+
+                <a href="#" class="nav-link" data-page="conductores">
+                    <span>👤</span> Conductores
+                </a>
+
+                <a href="#" class="nav-link" data-page="equipaje">
+                    <span>🧳</span> Equipaje
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Sistema RutaMaya</p>
+                <small>Gestión operativa</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Panel principal</h1>
+                    <p>Bienvenido al sistema de gestión de terminal</p>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-avatar">RM</div>
+                    <div>
+                        <strong>Administrador</strong>
+                        <small>Operaciones</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard" id="view-container">
+
+                <div class="welcome-section">
+                    <h2>Bienvenido a RutaMaya</h2>
+                    <p>
+                        Administra las operaciones de la terminal
+                        desde una sola plataforma.
+                    </p>
+                </div>
+
+                <div class="section-heading">
+                    <h2>Módulos del sistema</h2>
+                    <p>Selecciona el módulo que deseas administrar.</p>
+                </div>
+
+                <div class="module-grid">
+
+                    <article class="module-card" data-page="corridas"
+                        tabindex="0" role="button">
+                        <div class="module-icon">🚌</div>
+                        <h3>Corridas</h3>
+                        <p>Programa y administra las corridas.</p>
+                    </article>
+
+                    <article class="module-card" data-page="boletos"
+                        tabindex="0" role="button">
+                        <div class="module-icon">▤</div>
+                        <h3>Boletos</h3>
+                        <p>Gestiona la venta y los cambios de asiento.</p>
+                    </article>
+
+                    <article class="module-card" data-page="andenes"
+                        tabindex="0" role="button">
+                        <div class="module-icon">▣</div>
+                        <h3>Andenes</h3>
+                        <p>Administra las asignaciones y disponibilidad.</p>
+                    </article>
+
+                    <article class="module-card" data-page="conductores"
+                        tabindex="0" role="button">
+                        <div class="module-icon">👤</div>
+                        <h3>Conductores</h3>
+                        <p>Gestiona la asignación de conductores.</p>
+                    </article>
+
+                    <article class="module-card" data-page="equipaje"
+                        tabindex="0" role="button">
+                        <div class="module-icon">🧳</div>
+                        <h3>Equipaje</h3>
+                        <p>Registra y actualiza el estado del equipaje.</p>
+                    </article>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
+</body>
+</html>
