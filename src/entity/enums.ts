@@ -19,6 +19,12 @@ export enum RolOperador {
   RELEVO = "RELEVO",
 }
 
+export enum EstatusOcupacionAnden {
+  PROGRAMADA = "PROGRAMADA",
+  OCUPADA = "OCUPADA",
+  CANCELADA = "CANCELADA",
+}
+
 export enum EstatusEquipaje {
   DOCUMENTADO = "DOCUMENTADO",
   EN_TRANSITO = "EN_TRANSITO",
