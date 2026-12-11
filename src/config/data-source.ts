@@ -12,6 +12,8 @@ import { Corrida } from "../entity/Corrida";
 import { Boleto } from "../entity/Boleto";
 import { Equipaje } from "../entity/Equipaje";
 import { HistorialEquipaje } from "../entity/HistorialEquipaje";
+import { AsignacionConductor } from "../entity/AsignacionConductor";
+import { AsignacionUnidad } from "../entity/AsignacionUnidad";
 
 
 export const AppDataSource = new DataSource({
@@ -35,7 +37,9 @@ export const AppDataSource = new DataSource({
         Boleto,
         Equipaje,
         HistorialEquipaje,
-        
+        AsignacionConductor,
+        AsignacionUnidad,
+
     ],
     subscribers: [],
     migrations: [],

@@ -9,6 +9,16 @@ export enum EstatusBoleto {
   CANCELADO = "CANCELADO",
 }
 
+export enum EstatusAsignacion {
+  ASIGNADA = "ASIGNADA",
+  LIBERADO = "LIBERADO",
+}
+
+export enum RolOperador {
+  TITULAR = "TITULAR",
+  RELEVO = "RELEVO",
+}
+
 export enum EstatusEquipaje {
   DOCUMENTADO = "DOCUMENTADO",
   EN_TRANSITO = "EN_TRANSITO",
