@@ -14,8 +14,3 @@ AppDataSource.initialize()
   .catch((error) => {
     console.error('Error al conectar con la base de datos:', error);
   });
-
-  })
-  .catch((error) => {
-    console.error('Error al conectar con la base de datos:', error);
-  });

@@ -182,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         <div class="stat-card">
           <span>Operaciones conectadas</span>
-          <strong>2 de 8</strong>
+          <strong>8 de 8</strong>
         </div>
 
         <div class="stat-card">
@@ -193,11 +193,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <div class="panel">
         <h3>Estado de integración</h3>
-        <p>Operaciones identificadas en el backend recibido.</p>
+        <p>Todos los endpoints del backend están conectados.</p>
 
         <div class="endpoint-list">
           <div class="endpoint">
             <code>POST /api/corridas</code>
+            <span class="method">DISPONIBLE</span>
+          </div>
+
+          <div class="endpoint">
+            <code>PATCH /api/corridas/:id/cancelar</code>
             <span class="method">DISPONIBLE</span>
           </div>
 
@@ -207,13 +212,28 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
 
           <div class="endpoint">
-            <code>Asignación de andenes</code>
-            <span class="method patch">PENDIENTE</span>
+            <code>POST /api/corridas/:id/asignar-anden</code>
+            <span class="method">DISPONIBLE</span>
           </div>
 
           <div class="endpoint">
-            <code>Boletos y equipaje</code>
-            <span class="method patch">PENDIENTE</span>
+            <code>POST /api/boletos</code>
+            <span class="method">DISPONIBLE</span>
+          </div>
+
+          <div class="endpoint">
+            <code>PATCH /api/boletos/:id/cambiar-asiento</code>
+            <span class="method">DISPONIBLE</span>
+          </div>
+
+          <div class="endpoint">
+            <code>POST /api/boletos/:id/equipaje</code>
+            <span class="method">DISPONIBLE</span>
+          </div>
+
+          <div class="endpoint">
+            <code>PATCH /api/equipaje/:id/estado</code>
+            <span class="method">DISPONIBLE</span>
           </div>
         </div>
       </div>
@@ -327,11 +347,45 @@ document.addEventListener("DOMContentLoaded", () => {
             La versión actual solicita los IDs manualmente
             porque todavía no tenemos endpoints de consulta.
           </div>
+
+          <div style="height:16px"></div>
+
+          <h3>Cancelar corrida</h3>
+          <p>Cambia el estado de una corrida a CANCELADA.</p>
+
+          <form id="form-cancelar-corrida">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="cancelar-corrida-id">ID de corrida</label>
+                <input
+                  id="cancelar-corrida-id"
+                  name="id_corrida"
+                  type="number"
+                  min="1"
+                  required
+                  placeholder="Ej. 1"
+                >
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button
+                class="btn primary"
+                type="submit"
+                data-label="Cancelar corrida"
+              >
+                Cancelar corrida
+              </button>
+            </div>
+          </form>
+
+          <div id="cancelar-corrida-result" class="result-slot"></div>
         </aside>
       </div>
     `;
 
     const form = document.getElementById("form-corrida");
+    const formCancelar = document.getElementById("form-cancelar-corrida");
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
@@ -380,6 +434,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
       } finally {
         setBusy(form, false);
+      }
+    });
+
+    formCancelar.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const values = getFormData(formCancelar);
+      const idCorrida = Number(values.id_corrida);
+
+      if (!idCorrida || idCorrida <= 0) {
+        toast("El ID de corrida debe ser mayor que cero.", "error");
+        return;
+      }
+
+      setBusy(formCancelar, true);
+
+      try {
+        const result = await window.api.cancelarCorrida(idCorrida);
+
+        document.getElementById("cancelar-corrida-result").innerHTML = `
+          <div class="notice success">
+            <strong>Corrida cancelada correctamente</strong>
+            <pre>${escapeHtml(JSON.stringify(result, null, 2))}</pre>
+          </div>
+        `;
+
+        toast("La corrida fue cancelada.");
+        formCancelar.reset();
+      } catch (error) {
+        document.getElementById("cancelar-corrida-result").innerHTML = `
+          <div class="notice error">
+            <strong>No se pudo cancelar la corrida</strong>
+            ${escapeHtml(error.message)}
+          </div>
+        `;
+
+        toast(error.message, "error");
+      } finally {
+        setBusy(formCancelar, false);
       }
     });
   }
@@ -525,6 +618,45 @@ document.addEventListener("DOMContentLoaded", () => {
         setBusy(form, false);
       }
     });
+
+    formCancelar.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const values = getFormData(formCancelar);
+      const idCorrida = Number(values.id_corrida);
+
+      if (!idCorrida || idCorrida <= 0) {
+        toast("El ID de corrida debe ser mayor que cero.", "error");
+        return;
+      }
+
+      setBusy(formCancelar, true);
+
+      try {
+        const result = await window.api.cancelarCorrida(idCorrida);
+
+        document.getElementById("cancelar-corrida-result").innerHTML = `
+          <div class="notice success">
+            <strong>Corrida cancelada correctamente</strong>
+            <pre>${escapeHtml(JSON.stringify(result, null, 2))}</pre>
+          </div>
+        `;
+
+        toast("La corrida fue cancelada.");
+        formCancelar.reset();
+      } catch (error) {
+        document.getElementById("cancelar-corrida-result").innerHTML = `
+          <div class="notice error">
+            <strong>No se pudo cancelar la corrida</strong>
+            ${escapeHtml(error.message)}
+          </div>
+        `;
+
+        toast(error.message, "error");
+      } finally {
+        setBusy(formCancelar, false);
+      }
+    });
   }
 
   // =======================================
@@ -539,7 +671,7 @@ function renderAndenes() {
         <h2>Administración de andenes</h2>
         <p>Programa la ocupación de andenes según el horario de cada corrida.</p>
       </div>
-      <span class="tag pending">Integración API pendiente</span>
+      <span class="tag">Endpoint disponible</span>
     </div>
 
     <div class="content-grid">
@@ -552,13 +684,13 @@ function renderAndenes() {
             <div class="field">
               <label for="anden-corrida">ID de corrida</label>
               <input id="anden-corrida" name="id_corrida"
-                type="number" min="1" placeholder="Ej. 10" required>
+                type="number" min="1" placeholder="Ej. 1" required>
             </div>
 
             <div class="field">
               <label for="anden-id">ID de andén</label>
               <input id="anden-id" name="id_anden"
-                type="number" min="1" placeholder="Ej. 2" required>
+                type="number" min="1" placeholder="Ej. 1" required>
             </div>
 
             <div class="field">
@@ -572,19 +704,11 @@ function renderAndenes() {
               <input id="anden-fin" name="hora_fin_prog"
                 type="datetime-local" required>
             </div>
-
-            <div class="field full">
-              <label for="anden-estado">Estado de ocupación</label>
-              <select id="anden-estado" name="estado_ocupacion" required>
-                <option value="PROGRAMADA">PROGRAMADA</option>
-                <option value="OCUPADA">OCUPADA</option>
-              </select>
-            </div>
           </div>
 
           <div class="form-actions">
-            <button class="btn primary" type="submit">
-              Validar asignación
+            <button class="btn primary" type="submit" data-label="Asignar andén">
+              Asignar andén
             </button>
           </div>
         </form>
@@ -629,7 +753,7 @@ function renderAndenes() {
 
   const form = document.getElementById("form-anden");
 
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
 
     const values = getFormData(form);
@@ -651,28 +775,38 @@ function renderAndenes() {
       return;
     }
 
-    const captura = {
-      id_corrida: Number(values.id_corrida),
+    const payload = {
       id_anden: Number(values.id_anden),
       hora_inicio_prog: values.hora_inicio_prog,
-      hora_fin_prog: values.hora_fin_prog,
-      estado_ocupacion: values.estado_ocupacion
+      hora_fin_prog: values.hora_fin_prog
     };
 
-    document.getElementById("anden-result").innerHTML = `
-      <div class="notice info">
-        <strong>Datos validados localmente</strong>
-        La información pasó las validaciones de horario.
-        <pre>${escapeHtml(JSON.stringify(captura, null, 2))}</pre>
-        <small>
-          No se ha reservado el andén. Falta conectar
-          POST /api/corridas/{id}/asignar-anden y validar su estructura
-          con el backend.
-        </small>
-      </div>
-    `;
+    setBusy(form, true);
 
-    toast("Datos de asignación validados localmente.");
+    try {
+      const result = await window.api.asignarAnden(Number(values.id_corrida), payload);
+
+      document.getElementById("anden-result").innerHTML = `
+        <div class="notice success">
+          <strong>Andén asignado correctamente</strong>
+          <pre>${escapeHtml(JSON.stringify(result, null, 2))}</pre>
+        </div>
+      `;
+
+      toast("El andén se asignó correctamente.");
+      form.reset();
+    } catch (error) {
+      document.getElementById("anden-result").innerHTML = `
+        <div class="notice error">
+          <strong>No se pudo asignar el andén</strong>
+          ${escapeHtml(error.message)}
+        </div>
+      `;
+
+      toast(error.message, "error");
+    } finally {
+      setBusy(form, false);
+    }
   });
 }
 
@@ -707,7 +841,7 @@ function renderBoletos() {
         <h2>Venta de boletos</h2>
         <p>Registra pasajeros y selecciona sus asientos por tramo.</p>
       </div>
-      <span class="tag pending">Disponibilidad pendiente de API</span>
+      <span class="tag">Endpoints disponibles</span>
     </div>
 
     <div class="ticket-layout">
@@ -733,21 +867,10 @@ function renderBoletos() {
             </div>
 
             <div class="field">
-              <label for="boleto-pasajero">Nombre del pasajero</label>
+              <label for="boleto-pasajero">ID del pasajero</label>
               <input
                 id="boleto-pasajero"
-                name="pasajero"
-                type="text"
-                placeholder="Nombre completo"
-                required
-              >
-            </div>
-
-            <div class="field">
-              <label for="boleto-origen">ID de parada de origen</label>
-              <input
-                id="boleto-origen"
-                name="parada_origen"
+                name="id_pasajero"
                 type="number"
                 min="1"
                 placeholder="Ej. 1"
@@ -756,10 +879,22 @@ function renderBoletos() {
             </div>
 
             <div class="field">
-              <label for="boleto-destino">ID de parada de destino</label>
+              <label for="boleto-origen">Orden escala origen</label>
+              <input
+                id="boleto-origen"
+                name="orden_escala_origen"
+                type="number"
+                min="1"
+                placeholder="Ej. 1"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="boleto-destino">Orden escala destino</label>
               <input
                 id="boleto-destino"
-                name="parada_destino"
+                name="orden_escala_destino"
                 type="number"
                 min="1"
                 placeholder="Ej. 3"
@@ -794,6 +929,72 @@ function renderBoletos() {
         </form>
 
         <div id="boleto-result" class="result-slot"></div>
+
+        <hr style="margin:20px 0;border:none;border-top:1px solid var(--border, #e2e8f0)">
+
+        <h3>Cambiar asiento o tramo</h3>
+        <p>Reubica un boleto existente hacia otro asiento o tramo.</p>
+
+        <form id="form-cambiar-asiento">
+          <div class="form-grid">
+            <div class="field">
+              <label for="cambio-boleto-id">ID del boleto</label>
+              <input
+                id="cambio-boleto-id"
+                name="id_boleto"
+                type="number"
+                min="1"
+                placeholder="Ej. 1"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="cambio-asiento-id">Nuevo ID de asiento</label>
+              <input
+                id="cambio-asiento-id"
+                name="id_asiento"
+                type="number"
+                min="1"
+                placeholder="Ej. 5"
+              >
+            </div>
+
+            <div class="field">
+              <label for="cambio-origen">Nueva escala origen</label>
+              <input
+                id="cambio-origen"
+                name="orden_escala_origen"
+                type="number"
+                min="1"
+                placeholder="Opcional"
+              >
+            </div>
+
+            <div class="field">
+              <label for="cambio-destino">Nueva escala destino</label>
+              <input
+                id="cambio-destino"
+                name="orden_escala_destino"
+                type="number"
+                min="1"
+                placeholder="Opcional"
+              >
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button
+              class="btn primary"
+              type="submit"
+              data-label="Cambiar asiento"
+            >
+              Cambiar asiento
+            </button>
+          </div>
+        </form>
+
+        <div id="cambio-asiento-result" class="result-slot"></div>
       </section>
 
       <section class="panel seat-panel">
@@ -874,16 +1075,17 @@ function renderBoletos() {
     });
   });
 
-  // Validación local del formulario.
+  // Envío del formulario de venta de boleto.
   const form = document.getElementById("form-boleto");
+  const formCambio = document.getElementById("form-cambiar-asiento");
 
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
 
     const values = getFormData(form);
 
-    const origen = Number(values.parada_origen);
-    const destino = Number(values.parada_destino);
+    const origen = Number(values.orden_escala_origen);
+    const destino = Number(values.orden_escala_destino);
 
     if (!asientoSeleccionado) {
       toast("Primero selecciona un asiento.", "error");
@@ -898,27 +1100,89 @@ function renderBoletos() {
       return;
     }
 
-    const captura = {
+    const payload = {
       id_corrida: Number(values.id_corrida),
-      pasajero: values.pasajero.trim(),
-      parada_origen: origen,
-      parada_destino: destino,
-      asiento_visual: asientoSeleccionado
+      id_asiento: asientoSeleccionado,
+      id_pasajero: Number(values.id_pasajero),
+      orden_escala_origen: origen,
+      orden_escala_destino: destino
     };
 
-    document.getElementById("boleto-result").innerHTML = `
-      <div class="notice info">
-        <strong>Datos capturados correctamente</strong>
-        La información pasó las validaciones locales.
-        Todavía no se ha vendido el boleto porque falta
-        conectar POST /api/boletos y confirmar su estructura
-        de datos con el backend.
+    setBusy(form, true);
 
-        <pre>${escapeHtml(JSON.stringify(captura, null, 2))}</pre>
-      </div>
-    `;
+    try {
+      const result = await window.api.emitirBoleto(payload);
 
-    toast("Datos del boleto validados localmente.");
+      document.getElementById("boleto-result").innerHTML = `
+        <div class="notice success">
+          <strong>Boleto registrado correctamente</strong>
+          <pre>${escapeHtml(JSON.stringify(result, null, 2))}</pre>
+        </div>
+      `;
+
+      toast("El boleto se registró correctamente.");
+      form.reset();
+      asientoSeleccionado = null;
+      seatButtons.forEach(seat => {
+        seat.classList.remove("selected");
+        seat.setAttribute("aria-pressed", "false");
+      });
+    } catch (error) {
+      document.getElementById("boleto-result").innerHTML = `
+        <div class="notice error">
+          <strong>No se pudo registrar el boleto</strong>
+          ${escapeHtml(error.message)}
+        </div>
+      `;
+
+      toast(error.message, "error");
+    } finally {
+      setBusy(form, false);
+    }
+  });
+
+  formCambio.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const values = getFormData(formCambio);
+    const idBoleto = Number(values.id_boleto);
+    const payload = {};
+
+    if (values.id_asiento) payload.id_asiento = Number(values.id_asiento);
+    if (values.orden_escala_origen) payload.orden_escala_origen = Number(values.orden_escala_origen);
+    if (values.orden_escala_destino) payload.orden_escala_destino = Number(values.orden_escala_destino);
+
+    if (Object.keys(payload).length === 0) {
+      toast("Indica al menos el nuevo asiento o tramo.", "error");
+      return;
+    }
+
+    setBusy(formCambio, true);
+
+    try {
+      const result = await window.api.cambiarAsiento(idBoleto, payload);
+
+      document.getElementById("cambio-asiento-result").innerHTML = `
+        <div class="notice success">
+          <strong>Asiento/tramo actualizado</strong>
+          <pre>${escapeHtml(JSON.stringify(result, null, 2))}</pre>
+        </div>
+      `;
+
+      toast("El boleto fue actualizado.");
+      formCambio.reset();
+    } catch (error) {
+      document.getElementById("cambio-asiento-result").innerHTML = `
+        <div class="notice error">
+          <strong>No se pudo actualizar el boleto</strong>
+          ${escapeHtml(error.message)}
+        </div>
+      `;
+
+      toast(error.message, "error");
+    } finally {
+      setBusy(formCambio, false);
+    }
   });
 }
 
@@ -935,7 +1199,7 @@ function renderEquipaje() {
         <h2>Gestión de equipaje</h2>
         <p>Documenta piezas de equipaje y registra su entrega al pasajero.</p>
       </div>
-      <span class="tag pending">Integración API pendiente</span>
+      <span class="tag">Endpoints disponibles</span>
     </div>
 
     <div class="content-grid luggage-layout">
@@ -1046,34 +1310,46 @@ function renderEquipaje() {
   const formRegistro = document.getElementById("form-equipaje");
   const formEntrega = document.getElementById("form-entrega");
 
-  formRegistro.addEventListener("submit", event => {
+  formRegistro.addEventListener("submit", async event => {
     event.preventDefault();
 
     const values = getFormData(formRegistro);
+    const idBoleto = Number(values.id_boleto);
 
-    const captura = {
-      id_boleto: Number(values.id_boleto),
+    const payload = {
       codigo_talon: values.codigo_talon.trim(),
-      descripcion: values.descripcion.trim(),
-      estado_inicial: "DOCUMENTADO"
+      observacion_estado: values.descripcion.trim()
     };
 
-    document.getElementById("equipaje-registro-result").innerHTML = `
-      <div class="notice info">
-        <strong>Datos capturados correctamente</strong>
-        Se validaron los campos localmente.
-        <pre>${escapeHtml(JSON.stringify(captura, null, 2))}</pre>
-        <small>
-          Aún no se ha registrado en la base de datos.
-          Falta conectar POST /api/boletos/{id}/equipaje.
-        </small>
-      </div>
-    `;
+    setBusy(formRegistro, true);
 
-    toast("Datos del equipaje validados localmente.");
+    try {
+      const result = await window.api.documentarEquipaje(idBoleto, payload);
+
+      document.getElementById("equipaje-registro-result").innerHTML = `
+        <div class="notice success">
+          <strong>Equipaje documentado correctamente</strong>
+          <pre>${escapeHtml(JSON.stringify(result, null, 2))}</pre>
+        </div>
+      `;
+
+      toast("Equipaje documentado correctamente.");
+      formRegistro.reset();
+    } catch (error) {
+      document.getElementById("equipaje-registro-result").innerHTML = `
+        <div class="notice error">
+          <strong>No se pudo documentar el equipaje</strong>
+          ${escapeHtml(error.message)}
+        </div>
+      `;
+
+      toast(error.message, "error");
+    } finally {
+      setBusy(formRegistro, false);
+    }
   });
 
-  formEntrega.addEventListener("submit", event => {
+  formEntrega.addEventListener("submit", async event => {
     event.preventDefault();
 
     const values = getFormData(formEntrega);
@@ -1090,27 +1366,40 @@ function renderEquipaje() {
       return;
     }
 
-    const captura = {
-      id_equipaje: Number(values.id_equipaje),
-      codigo_talon: values.codigo_talon.trim(),
+    const idEquipaje = Number(values.id_equipaje);
+    const payload = {
       estado: "ENTREGADO",
       validado_por_talon: true,
-      fecha_entrega: fecha
+      fecha_entrega: fecha,
+      observacion_estado: `Entregado con talón ${values.codigo_talon.trim()}`
     };
 
-    document.getElementById("equipaje-entrega-result").innerHTML = `
-      <div class="notice info">
-        <strong>Entrega validada localmente</strong>
-        Los datos cumplen las validaciones de la interfaz.
-        <pre>${escapeHtml(JSON.stringify(captura, null, 2))}</pre>
-        <small>
-          Todavía no se ha actualizado el equipaje en el backend.
-          Falta conectar PATCH /api/equipaje/{id}/estado.
-        </small>
-      </div>
-    `;
+    setBusy(formEntrega, true);
 
-    toast("Datos de entrega validados localmente.");
+    try {
+      const result = await window.api.actualizarEstadoEquipaje(idEquipaje, payload);
+
+      document.getElementById("equipaje-entrega-result").innerHTML = `
+        <div class="notice success">
+          <strong>Entrega registrada correctamente</strong>
+          <pre>${escapeHtml(JSON.stringify(result, null, 2))}</pre>
+        </div>
+      `;
+
+      toast("Entrega de equipaje registrada.");
+      formEntrega.reset();
+    } catch (error) {
+      document.getElementById("equipaje-entrega-result").innerHTML = `
+        <div class="notice error">
+          <strong>No se pudo actualizar el equipaje</strong>
+          ${escapeHtml(error.message)}
+        </div>
+      `;
+
+      toast(error.message, "error");
+    } finally {
+      setBusy(formEntrega, false);
+    }
   });
 }
 

@@ -65,6 +65,62 @@
           body: JSON.stringify(datos)
         }
       );
+    },
+
+    cancelarCorrida(idCorrida) {
+      return apiRequest(
+        `/corridas/${encodeURIComponent(idCorrida)}/cancelar`,
+        {
+          method: "PATCH"
+        }
+      );
+    },
+
+    asignarAnden(idCorrida, datos) {
+      return apiRequest(
+        `/corridas/${encodeURIComponent(idCorrida)}/asignar-anden`,
+        {
+          method: "POST",
+          body: JSON.stringify(datos)
+        }
+      );
+    },
+
+    emitirBoleto(datos) {
+      return apiRequest("/boletos", {
+        method: "POST",
+        body: JSON.stringify(datos)
+      });
+    },
+
+    cambiarAsiento(idBoleto, datos) {
+      return apiRequest(
+        `/boletos/${encodeURIComponent(idBoleto)}/cambiar-asiento`,
+        {
+          method: "PATCH",
+          body: JSON.stringify(datos)
+        }
+      );
+    },
+
+    documentarEquipaje(idBoleto, datos) {
+      return apiRequest(
+        `/boletos/${encodeURIComponent(idBoleto)}/equipaje`,
+        {
+          method: "POST",
+          body: JSON.stringify(datos)
+        }
+      );
+    },
+
+    actualizarEstadoEquipaje(idEquipaje, datos) {
+      return apiRequest(
+        `/equipaje/${encodeURIComponent(idEquipaje)}/estado`,
+        {
+          method: "PATCH",
+          body: JSON.stringify(datos)
+        }
+      );
     }
   };
 
